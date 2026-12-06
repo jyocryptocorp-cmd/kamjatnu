@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="กำจัดหนู">
+<meta name="theme-color" content="#e0283a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-32.png">
+<title>เกมกำจัดหนู</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;700&family=Mali:wght@700&family=Chakra+Petch:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ตู้เกมงานวัด เสียงดัง สนุก
+   IDEA: ตู้ทุบตัวตุ่นจริง ๆ มีป้ายไฟด้านบน จอ LED และแท่นรู
+   PICTURE: ตัวตู้ทั้งใบคือภาพหลัก หนูวาดด้วย SVG
+   COLOUR+TYPE: ตู้แดง ป้ายเหลือง จอดำตัวเลขไฟ Mitr + Chakra Petch
+   LAYOUT: คอลัมน์เดียวกลางจอ ป้าย > จอ > แท่นรู 4x2 */
+:root{color-scheme:light dark;--bg:light-dark(#ffeec2,#160f12);--ink:light-dark(#2a1208,#ffeede);--cab:#e0283a;--cabd:#a3121f;--yel:#ffd23f;--led:#ffdd33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mitr,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:580px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.cab{background:linear-gradient(90deg,var(--cabd),var(--cab) 12%,var(--cab) 88%,var(--cabd));border-radius:26px 26px 14px 14px;padding:12px 14px 18px;box-shadow:0 18px 0 -6px #5c0a12,0 30px 40px -18px #0008}
+.cab.shake{animation:shk .45s}
+@keyframes shk{0%,100%{transform:none}20%{transform:translate(-7px,3px) rotate(-.6deg)}40%{transform:translate(6px,-3px) rotate(.5deg)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+.marq{background:radial-gradient(circle at 50% 0,#fff6c4,var(--yel) 60%,#f2a900);border-radius:16px;text-align:center;padding:8px 10px 10px;border:4px solid #fff3;position:relative;overflow:hidden}
+.marq h1{margin:0;font-family:Mali,Mitr,sans-serif;font-size:clamp(34px,9.5vw,54px);line-height:1.05;color:#1f5bff;font-weight:700;text-shadow:0 3px 0 #0b1f5c,0 0 18px #fff8}
+.marq p{margin:16px 0 0;font-size:14px;color:#6b2a00;white-space:nowrap;position:relative}
+.bulbs{position:absolute;inset:4px;border-radius:12px;pointer-events:none;background:radial-gradient(circle,#fff 2px,transparent 3px) 0 0/18px 18px;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:4px;animation:blink 1s steps(2) infinite;opacity:.8}
+@keyframes blink{50%{background-position:9px 0}}
+</style>
+<div class="wrap">
+<div class="cab" id="cab">
+  <div class="marq"><div class="bulbs"></div><h1>เกมกำจัดหนู</h1><p>ทุบให้เละ รวยให้สุด หยุดที่ใจฟู <span style="color:#e0283a">❤</span></p></div>
+
+<style>
+.scr{margin-top:12px;background:#0c0a0a;border:5px solid #2b2b2b;border-radius:14px;padding:8px 10px 6px;box-shadow:inset 0 0 22px #000}
+.cells{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.2fr);gap:8px;text-align:center}
+.cell small{display:block;font-size:13px;color:#ffb36b;line-height:1.2}
+.cell b{display:block;font-family:"Chakra Petch",monospace;color:var(--led);font-size:clamp(20px,6vw,30px);line-height:1.1;text-shadow:0 0 10px #ffb80066;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell b.rec{font-size:clamp(14px,3.8vw,18px);line-height:1.3;color:#7dffb0;text-shadow:0 0 8px #00ff6a55}
+#time.warn{color:#ff3b3b;animation:bl .5s steps(2) infinite}
+@keyframes bl{50%{opacity:.25}}
+#score.bump{animation:bp .25s}
+@keyframes bp{40%{transform:scale(1.18)}}
+.msg{margin-top:6px;border-top:1px dashed #ffffff25;padding-top:4px;text-align:center;color:#ff7a3d;font-size:clamp(15px,4.4vw,20px);min-height:1.6em;text-shadow:0 0 8px #ff5a0055;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg.end{color:#ff3b6b;font-size:clamp(17px,5.2vw,24px);animation:bl .7s steps(2) 4}
+</style>
+  <div class="scr">
+    <div class="cells">
+      <div class="cell"><small>เวลา</small><b id="time">1:30</b></div>
+      <div class="cell"><small>คะแนน</small><b id="score">0</b></div>
+      <div class="cell"><small>สถิติสูงสุด</small><b class="rec" id="rec">-</b></div>
+    </div>
+    <div class="msg" id="msg">กดเริ่มเกมได้เลย!</div>
+  </div>
+
+<style>
+.deck{position:relative;margin-top:14px;background:linear-gradient(#ffc93a,#f29e00);border-radius:18px;padding:14px 10px 6px;box-shadow:inset 0 4px 0 #fff6,inset 0 -6px 0 #b86f00;touch-action:manipulation}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 8px;padding:0 4px}
+.hole{grid-column:span 2}.hole:nth-child(4){grid-column:2/span 2}.hole:nth-child(5){grid-column:4/span 2}
+.hole{position:relative;aspect-ratio:1/1.1}
+.pit{position:absolute;left:7%;right:7%;bottom:9%;height:28%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#000 45%,#3a2208 100%);box-shadow:0 2px 0 #fff5}
+.win{position:absolute;left:-10%;right:-10%;top:-30%;bottom:23%;overflow:hidden;pointer-events:none}
+.rat{position:absolute;left:50%;bottom:0;width:var(--w,70%);transform:translate(-50%,105%);transition:transform .13s ease-out;touch-action:manipulation;pointer-events:auto}
+.rat.up{transform:translate(-50%,2%)}
+.rat svg{display:block;width:100%;filter:drop-shadow(0 -2px 0 #fff4)}
+.rat .dz{display:none}.rat.hit .dz{display:inline}.rat.hit .ey{display:none}
+.rat.hit svg{animation:sq .2s}
+@keyframes sq{50%{transform:scale(1.15,.8);transform-origin:50% 100%}}
+.lip{position:absolute;left:3%;right:3%;bottom:4%;height:38%;border-radius:50%;border:7px solid #8f5200;border-top-color:transparent;border-left-color:transparent;border-right-color:transparent;pointer-events:none}
+.pts{position:absolute;left:50%;top:10%;transform:translateX(-50%);font-family:"Chakra Petch";font-weight:700;font-size:clamp(15px,4.4vw,22px);color:#fff;-webkit-text-stroke:1px #6b2a00;text-shadow:0 2px 0 #6b2a00;pointer-events:none;white-space:nowrap;animation:up .9s ease-out forwards;z-index:5}
+.pts.r{color:#ffd0d0}.pts.b{font-size:clamp(24px,7vw,36px);color:#ffe14a;-webkit-text-stroke:1.5px #8a4b00;animation-duration:1.3s}
+@keyframes up{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,-6px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
+</style>
+  <div class="deck" id="deck">
+    <div class="grid" id="grid"></div>
+
+<style>
+.ov{position:absolute;inset:0;border-radius:18px;background:#1a0606e6;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;gap:8px;z-index:10;overflow:auto}
+.ov[hidden]{display:none}
+.ov h2{margin:0;font-size:clamp(26px,7vw,40px);line-height:1.1;color:var(--yel);text-wrap:balance}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:400px}
+.legend div{background:#ffffff12;border-radius:12px;padding:6px 4px;font-size:13px;line-height:1.3}
+.legend svg{height:46px;display:block;margin:0 auto 2px}
+.legend b{display:block;font-family:"Chakra Petch";color:var(--yel);font-size:16px}
+.big{background:linear-gradient(#ff4b5c,#c8102e);color:#fff;border:0;border-radius:999px;padding:12px 34px;font-size:20px;font-weight:700;box-shadow:0 5px 0 #6e0712;min-height:48px}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #6e0712}
+.big:focus-visible,.ov input:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.final{font-family:"Chakra Petch";font-size:clamp(28px,8vw,42px);color:#fff;line-height:1}
+.nm{display:flex;gap:6px;width:100%;max-width:330px}
+.nm input{flex:1;font:16px Mitr;padding:10px 12px;border-radius:12px;border:2px solid var(--yel);background:#fff;color:#2a1208;min-height:46px}
+.nm button{border:0;border-radius:12px;background:var(--yel);color:#5a1a00;font-weight:700;padding:0 16px;min-height:46px}
+.top{list-style:none;margin:0;padding:0;width:100%;max-width:330px;font-size:15px}
+.top li{display:flex;justify-content:space-between;gap:10px;padding:3px 10px;border-radius:8px}
+.top li:nth-child(odd){background:#ffffff10}.top li.me{background:#ffd23f33;color:var(--yel)}
+.top span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top span:last-child{font-family:"Chakra Petch";white-space:nowrap}
+.note{font-size:13px;color:#ffffffaa}
+#go{position:absolute;top:76%;left:50%;transform:translate(-50%,-50%);pointer-events:auto;white-space:nowrap;padding:6px 40px;font-size:17px;min-height:40px;box-shadow:0 4px 0 #6e0712}#go:active{transform:translate(-50%,calc(-50% + 3px))}
+</style>
+    <div class="ov" id="ovStart" style="background:none;pointer-events:none">
+      <button class="big" id="go">เริ่มเกม</button>
+    </div>
+    <div class="ov" id="ovEnd" hidden>
+      <h2>พอแล้ว<br>รวยไม่ไหวแล้ว!</h2>
+      <div class="final" id="final">0</div>
+      <div id="newrec" hidden>
+        <div style="color:var(--yel);margin-bottom:1.5em">🏆 ติดอันดับ Top 5! ใส่ชื่อเลย</div>
+        <form class="nm" id="nmf"><input id="nmi" maxlength="16" placeholder="ชื่อของคุณ" autocomplete="off"><button>บันทึก</button></form>
+      </div>
+      <ol class="top" id="top"></ol>
+      <button class="big" id="again">เล่นอีกครั้ง</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<style>
+#ham{position:fixed;left:0;top:0;width:84px;height:84px;pointer-events:none;z-index:50;display:none;transform-origin:42px 80px}
+#ham svg{width:100%;height:100%;transform:rotate(28deg);transform-origin:42px 80px;transition:transform .07s}
+#ham.sw svg{transform:rotate(-22deg)}
+@media (hover:hover) and (pointer:fine){.deck{cursor:none}.deck .ov{cursor:auto}}
+</style>
+<div id="ham"><svg viewBox="0 0 84 84"><rect x="38" y="24" width="8" height="58" rx="4" fill="#b0723a"/><rect x="38" y="24" width="3" height="58" fill="#d9a066"/><rect x="12" y="6" width="60" height="26" rx="8" fill="#e0283a"/><rect x="12" y="6" width="60" height="9" rx="6" fill="#ff7a85"/><rect x="18" y="6" width="7" height="26" fill="#d9d9d9"/><rect x="59" y="6" width="7" height="26" fill="#d9d9d9"/></svg></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const T={
+  y:{c:'#4fa83a',d:'#2a6b1c',l:'#d4efc2',w:82,p:5000,stay:1.15,n:'เขียว ตัวใหญ่'},
+  r:{c:'#c8432f',d:'#842315',l:'#f4c4b5',w:62,p:10000,stay:.9,n:'แดง ตัวกลาง'},
+  b:{c:'#3d6fd1',d:'#1e3a80',l:'#cbd9f6',w:44,p:50000,stay:.6,n:'บอสน้ำเงิน ตัวเล็ก',boss:1}
+};
+const rat=t=>{const k=T[t],f=k.c,d=k.d,l=k.l;return `<svg viewBox="0 -4 100 120">
+<path d="M20 116V88q0-20 30-20t30 20v28z" fill="${f}"/><ellipse cx="50" cy="102" rx="16" ry="14" fill="${l}"/>
+<ellipse cx="27" cy="32" rx="13" ry="14" fill="${d}"/><ellipse cx="27" cy="33" rx="7" ry="8" fill="#e99aa9"/>
+<ellipse cx="73" cy="32" rx="13" ry="14" fill="${d}"/><ellipse cx="73" cy="33" rx="7" ry="8" fill="#e99aa9"/>
+<path d="M50 24c16 0 26 12 26 26 0 12-8 22-14 30H38c-6-8-14-18-14-30 0-14 10-26 26-26z" fill="${f}"/>
+<path d="M38 30l4 6M46 27l2 7M54 27l-2 7M62 30l-4 6" stroke="${d}" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="50" cy="72" rx="12" ry="10" fill="${l}"/>
+<path d="M33 44l9 3M67 44l-9 3" stroke="#151515" stroke-width="2.2" stroke-linecap="round"/>
+<g class="ey"><ellipse cx="39" cy="51" rx="3.6" ry="4.3" fill="#151515"/><circle cx="40.4" cy="49.2" r="1.4" fill="#fff"/><ellipse cx="61" cy="51" rx="3.6" ry="4.3" fill="#151515"/><circle cx="62.4" cy="49.2" r="1.4" fill="#fff"/></g>
+<g class="dz"><path d="M35 47l8 8M43 47l-8 8M57 47l8 8M65 47l-8 8" stroke="#151515" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="14" r="3.5" fill="#fff36b"/><circle cx="50" cy="8" r="3" fill="#fff36b"/><circle cx="76" cy="14" r="3.5" fill="#fff36b"/></g>
+<ellipse cx="50" cy="66" rx="4" ry="3" fill="#d8607f"/>
+<rect x="45.5" y="76" width="4.3" height="7" rx="1" fill="#fffbe8" stroke="#c9b98a" stroke-width=".8"/><rect x="50.2" y="76" width="4.3" height="7" rx="1" fill="#fffbe8" stroke="#c9b98a" stroke-width=".8"/>
+<path d="M40 68L14 64M40 71L13 73M41 73L17 80M60 68L86 64M60 71L87 73M59 73L83 80" stroke="#2a2a2a" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round"/>
+${k.boss?'<path d="M34 20 39 4l7 10 4-14 4 14 7-10 5 16z" fill="#ffd700" stroke="#a86b00" stroke-width="1.6" stroke-linejoin="round"/>':''}
+</svg>`};
+
+
+/* ---------- เสียง ---------- */
+let ac;
+const A=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac};
+const tone=(f,dur,type='square',vol=.2,f2=0,dl=0)=>{const a=A();if(!a)return;const t=a.currentTime+dl,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.03)};
+const noise=(dur,vol=.3,dl=0,hp=800)=>{const a=A();if(!a)return;const b=a.createBuffer(1,Math.floor(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start(a.currentTime+dl)};
+const S={
+  y:()=>{noise(.03,.25,0,1800);tone(988,.08,'square',.12);tone(1319,.35,'square',.12,0,.08)},
+  r:()=>{noise(.03,.25,0,1800);tone(988,.08,'square',.12);tone(1319,.35,'square',.12,0,.08)},
+  b:()=>{tone(150,.7,'sine',.6,30);noise(.4,.5,0,150);[988,1319,1568,1976,2637,3136].forEach((f,i)=>tone(f,.16,'square',.09,0,.12+i*.07));tone(1568,.5,'triangle',.12,0,.6)},
+  miss:()=>{tone(220,.07,'triangle',.25,140);noise(.03,.25,0,2200);tone(660,.04,'sine',.07)},
+  tick:()=>tone(1250,.05,'square',.08),
+  start:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.15,'square',.12,0,i*.1)),
+  end:()=>[784,659,523,392,330,262].forEach((f,i)=>tone(f,i==5?.7:.12,'square',.11,0,i*.13)),
+  win:(dl=1.6)=>{let t=dl;[[392,.12],[523,.12],[659,.12],[784,.3],[659,.14],[784,.7]].forEach(([f,d])=>{tone(f,d,'square',.1,0,t);tone(f/2,d,'triangle',.12,0,t);t+=d+.02})}
+};
+
+/* ---------- แท่นรู ---------- */
+const grid=$('grid');
+grid.innerHTML=Array.from({length:8},(_,i)=>`<div class="hole" data-i="${i}"><div class="pit"></div><div class="win"><div class="rat"></div></div><div class="lip"></div></div>`).join('');
+const holes=[...grid.querySelectorAll('.hole')].map(el=>({el,r:el.querySelector('.rat'),busy:0,up:0,hit:0,t:'y',tm:0}));
+
+const DUR=90000;
+let bossDone=0,run=0,score=0,endAt=0,lastSec=-1,spawnT=0,raf=0;
+const fmt=n=>n.toLocaleString('en-US');
+const prog=()=>Math.min(1,Math.max(0,1-(endAt-performance.now())/DUR));
+
+/* ---------- สถิติ ---------- */
+const KEY='tubnu-top5-v2';
+let top=[];try{top=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){top=[]}
+const saveTop=()=>{try{localStorage.setItem(KEY,JSON.stringify(top))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let meIdx=-1;
+const drawRec=()=>{$('rec').textContent=top[0]?`${top[0].n} ${fmt(top[0].s)}`:'-'};
+const drawTop=()=>{$('top').innerHTML=top.length?top.map((x,i)=>`<li class="${i===meIdx?'me':''}"><span>${i+1}. ${esc(x.n)}</span><span>${fmt(x.s)}</span></li>`).join(''):'<li><span>ยังไม่มีสถิติ</span><span></span></li>'};
+drawRec();
+
+/* ---------- เกม ---------- */
+const setMsg=(t,c='')=>{const m=$('msg');m.textContent=t;m.className='msg '+c};
+const pick=()=>{const d=prog(),rb=DUR-(endAt-performance.now())<15000?0:.05+.08*d,rr=.25+.08*d,x=Math.random();return x<rb?'b':x<rb+rr?'r':'y'};
+
+function pop(h,ft){
+  const t=ft||pick(),k=T[t],d=prog();
+  h.busy=1;h.up=1;h.hit=0;h.t=t;
+  h.r.style.setProperty('--w',k.w+'%');
+  h.r.innerHTML=rat(t);h.r.className='rat';
+  void h.r.offsetWidth;h.r.classList.add('up');
+  h.tm=setTimeout(()=>down(h),(1500-780*d)*k.stay+Math.random()*200);
+}
+function down(h){h.up=0;h.r.classList.remove('up');setTimeout(()=>{if(!h.up)h.busy=0},180)}
+
+function spawn(){
+  if(!run)return;
+  const d=prog(),max=Math.min(4,1+Math.floor(d*3.6));
+  const free=holes.filter(h=>!h.busy),upN=8-free.length;
+  let n=upN<max?1:0;
+  if(n&&max-upN>1&&Math.random()<.25+d*.5)n=2;
+  if(n===2&&max-upN>2&&d>.7&&Math.random()<.35)n=3;
+  for(let i=0;i<n&&free.length;i++)pop(free.splice(Math.floor(Math.random()*free.length),1)[0]);
+  spawnT=setTimeout(spawn,1050-640*d+Math.random()*260);
+}
+
+function hit(h){
+  if(!run||!h.up||h.hit)return;
+  h.hit=1;clearTimeout(h.tm);
+  const k=T[h.t];
+  score+=k.p;S[h.t]();
+  h.r.classList.add('hit');
+  const s=$('score');s.textContent=fmt(score);s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump');
+  const p=document.createElement('div');p.className='pts '+h.t;p.textContent='+'+fmt(k.p);h.el.appendChild(p);setTimeout(()=>p.remove(),1400);
+  if(k.boss){const c=$('cab');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');setMsg('ทุบบอสได้! +50,000 💰');setTimeout(()=>{if(run&&endAt-performance.now()>10000)setMsg('ทุบให้เละ!')},1500)}
+  setTimeout(()=>{h.up=0;h.r.classList.remove('up')},380);
+  setTimeout(()=>{h.busy=0},620);
+}
+
+function loop(){
+  const left=Math.max(0,endAt-performance.now()),sec=Math.ceil(left/1000);
+  if(sec!==lastSec){
+    lastSec=sec;
+    if(!bossDone&&run&&DUR-left>=15000){bossDone=1;let f=holes.filter(h=>!h.busy);if(!f.length)f=holes.filter(h=>h.up&&!h.hit);const h=f[Math.floor(Math.random()*f.length)];if(h){clearTimeout(h.tm);pop(h,'b')}}
+    $('time').textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;
+    if(sec<=10&&sec>0){$('time').classList.add('warn');S.tick();if(sec===10)setMsg('ใกล้หมดเวลาแล้ว เร็วเข้า!')}
+  }
+  if(left<=0)return finish();
+  raf=requestAnimationFrame(loop);
+}
+
+function start(){
+  A();S.start();
+  holes.forEach(h=>{clearTimeout(h.tm);h.busy=0;h.up=0;h.r.className='rat'});
+  bossDone=0;score=0;meIdx=-1;lastSec=-1;$('score').textContent='0';$('time').classList.remove('warn');
+  $('ovStart').hidden=true;$('ovEnd').hidden=true;
+  setMsg('ทุบให้เละ!');
+  run=1;endAt=performance.now()+DUR;
+  cancelAnimationFrame(raf);loop();
+  clearTimeout(spawnT);spawnT=setTimeout(spawn,500);
+}
+
+function finish(){
+  run=0;clearTimeout(spawnT);
+  holes.forEach(h=>{clearTimeout(h.tm);h.up=0;h.r.classList.remove('up');h.busy=0});
+  $('time').textContent='0:00';$('time').classList.remove('warn');
+  setMsg('พอแล้ว รวยไม่ไหวแล้ว!','end');S.end();
+  $('final').textContent=fmt(score)+' คะแนน';
+  const ok=score>0&&(top.length<5||score>top[top.length-1].s);
+  if(ok)S.win();
+  $('newrec').hidden=!ok;drawTop();
+  $('ovEnd').hidden=false;
+  if(ok)setTimeout(()=>{try{$('nmi').focus()}catch(e){}},300);
+}
+
+$('nmf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=$('nmi').value.trim()||'ไม่ระบุชื่อ';
+  top.push({n,s:score});top.sort((a,b)=>b.s-a.s);top=top.slice(0,5);
+  meIdx=top.findIndex(x=>x.n===n&&x.s===score);
+  saveTop();drawTop();drawRec();$('newrec').hidden=true;$('nmi').value='';
+});
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+
+/* ---------- ค้อน + การทุบ ---------- */
+const ham=$('ham'),deck=$('deck');
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const place=(x,y)=>{ham.style.transform=`translate(${x-42}px,${y-20}px)`};
+let hideT=0;
+deck.addEventListener('pointermove',e=>{if(fine&&!e.target.closest('.ov')){ham.style.display='block';place(e.clientX,e.clientY)}else if(fine)ham.style.display='none'});
+deck.addEventListener('pointerleave',()=>{if(fine)ham.style.display='none'});
+deck.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.ov'))return;
+  place(e.clientX,e.clientY);ham.style.display='block';ham.classList.add('sw');
+  setTimeout(()=>ham.classList.remove('sw'),110);
+  clearTimeout(hideT);if(!fine)hideT=setTimeout(()=>ham.style.display='none',260);
+  if(!run)return;
+  const el=e.target.closest('.hole');const h=el&&holes[+el.dataset.i];
+  if(h&&h.up&&!h.hit&&e.target.closest('.rat'))hit(h);else S.miss();
+});
+}
+</script>
+</body>
