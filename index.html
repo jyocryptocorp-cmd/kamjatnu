@@ -173,10 +173,15 @@ let ac;
 const A=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac};
 const tone=(f,dur,type='square',vol=.2,f2=0,dl=0)=>{const a=A();if(!a)return;const t=a.currentTime+dl,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.03)};
 const noise=(dur,vol=.3,dl=0,hp=800)=>{const a=A();if(!a)return;const b=a.createBuffer(1,Math.floor(a.sampleRate*dur),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='highpass';f.frequency.value=hp;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(a.destination);s.start(a.currentTime+dl)};
+/* เสียงพูด "รวย" ตอนทุบโดนบอส (ไฟล์ ruay.mp3) */
+let ruayBuf=null,ruayRaw=null,ruayDec=0;
+fetch('ruay.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>{ruayRaw=b;prepRuay()}).catch(()=>{});
+function prepRuay(){if(ruayBuf||ruayDec||!ruayRaw||!ac)return;ruayDec=1;ac.decodeAudioData(ruayRaw.slice(0),b=>{ruayBuf=b},()=>{ruayDec=0})}
+const ruay=dl=>{const a=A();if(!a)return;prepRuay();if(!ruayBuf)return;const s=a.createBufferSource();s.buffer=ruayBuf;s.connect(a.destination);s.start(a.currentTime+dl)};
 const S={
   y:()=>{noise(.03,.25,0,1800);tone(988,.08,'square',.12);tone(1319,.35,'square',.12,0,.08)},
   r:()=>{noise(.03,.25,0,1800);tone(988,.08,'square',.12);tone(1319,.35,'square',.12,0,.08)},
-  b:()=>{tone(150,.7,'sine',.6,30);noise(.4,.5,0,150);[988,1319,1568,1976,2637,3136].forEach((f,i)=>tone(f,.16,'square',.09,0,.12+i*.07));tone(1568,.5,'triangle',.12,0,.6)},
+  b:()=>{tone(150,.7,'sine',.6,30);noise(.4,.5,0,150);[988,1319,1568,1976,2637,3136].forEach((f,i)=>tone(f,.16,'square',.09,0,.12+i*.07));tone(1568,.5,'triangle',.12,0,.6);ruay(.55)},
   miss:()=>{tone(220,.07,'triangle',.25,140);noise(.03,.25,0,2200);tone(660,.04,'sine',.07)},
   tick:()=>tone(1250,.05,'square',.08),
   start:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.15,'square',.12,0,i*.1)),
@@ -255,7 +260,7 @@ function loop(){
 }
 
 function start(){
-  A();S.start();
+  A();prepRuay();S.start();
   holes.forEach(h=>{clearTimeout(h.tm);h.busy=0;h.up=0;h.r.className='rat'});
   bossDone=0;score=0;meIdx=-1;lastSec=-1;$('score').textContent='0';$('time').classList.remove('warn');
   $('ovStart').hidden=true;$('ovEnd').hidden=true;
