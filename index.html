@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,23 +24,29 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Mitr,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* ล็อกจอ: ไม่เลื่อน ไม่เด้ง ไม่ซูม ไม่มีเมนูกดค้าง */
+html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+body{-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 button{font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.wrap{max-width:580px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.wrap{position:fixed;inset:0;overflow:hidden;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.fit{position:absolute;left:0;top:0;width:556px;padding-bottom:14px;transform-origin:0 0}
 .cab{background:linear-gradient(90deg,var(--cabd),var(--cab) 12%,var(--cab) 88%,var(--cabd));border-radius:26px 26px 14px 14px;padding:12px 14px 18px;box-shadow:0 18px 0 -6px #5c0a12,0 30px 40px -18px #0008}
 .cab.shake{animation:shk .45s}
 @keyframes shk{0%,100%{transform:none}20%{transform:translate(-7px,3px) rotate(-.6deg)}40%{transform:translate(6px,-3px) rotate(.5deg)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
 .marq{background:radial-gradient(circle at 50% 0,#fff6c4,var(--yel) 60%,#f2a900);border-radius:16px;text-align:center;padding:8px 10px 10px;border:4px solid #fff3;position:relative;overflow:hidden}
 .marq h1{margin:0;font-family:Mali,Mitr,sans-serif;font-size:clamp(34px,9.5vw,54px);line-height:1.05;color:#1f5bff;font-weight:700;text-shadow:0 3px 0 #0b1f5c,0 0 18px #fff8}
-.marq p{margin:16px 0 0;font-size:14px;color:#6b2a00;white-space:nowrap;position:relative}
+.marq p{margin:16px 0 0;font-size:17px;color:#6b2a00;white-space:nowrap;position:relative}
 .bulbs{position:absolute;inset:4px;border-radius:12px;pointer-events:none;background:radial-gradient(circle,#fff 2px,transparent 3px) 0 0/18px 18px;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:4px;animation:blink 1s steps(2) infinite;opacity:.8}
 @keyframes blink{50%{background-position:9px 0}}
 </style>
 <div class="wrap">
+<div class="fit" id="fit">
 <div class="cab" id="cab">
   <div class="marq"><div class="bulbs"></div><h1>เกมกำจัดหนู</h1><p>ทุบให้เละ รวยให้สุด หยุดที่ใจฟู <span style="color:#e0283a">❤</span></p></div>
 
@@ -67,7 +73,8 @@ button{font:inherit;cursor:pointer}
   </div>
 
 <style>
-.deck{position:relative;margin-top:14px;background:linear-gradient(#ffc93a,#f29e00);border-radius:18px;padding:14px 10px 6px;box-shadow:inset 0 4px 0 #fff6,inset 0 -6px 0 #b86f00;touch-action:manipulation}
+.deck{position:relative;margin-top:14px;background:linear-gradient(#ffc93a,#f29e00);border-radius:18px;padding:14px 10px 6px;box-shadow:inset 0 4px 0 #fff6,inset 0 -6px 0 #b86f00;touch-action:none}
+.deck:has(#ovEnd:not([hidden])){touch-action:pan-y}#ovEnd{overscroll-behavior:contain}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 8px;padding:0 4px}
 .hole{grid-column:span 2}.hole:nth-child(4){grid-column:2/span 2}.hole:nth-child(5){grid-column:4/span 2}
 .hole{position:relative;aspect-ratio:1/1.1}
@@ -124,6 +131,7 @@ button{font:inherit;cursor:pointer}
       <button class="big" id="again">เล่นอีกครั้ง</button>
     </div>
   </div>
+</div>
 </div>
 </div>
 
@@ -296,6 +304,32 @@ deck.addEventListener('pointerdown',e=>{
   const el=e.target.closest('.hole');const h=el&&holes[+el.dataset.i];
   if(h&&h.up&&!h.hit&&e.target.closest('.rat'))hit(h);else S.miss();
 });
+
+/* ---------- ล็อกจอ + ย่อตู้ให้พอดีจอ ---------- */
+const wrapEl=document.querySelector('.wrap'),fitEl=$('fit'),nmi=$('nmi');
+function fitCab(){
+  const cs=getComputedStyle(wrapEl),pl=parseFloat(cs.paddingLeft),pr=parseFloat(cs.paddingRight),pt=parseFloat(cs.paddingTop),pb=parseFloat(cs.paddingBottom);
+  const W=wrapEl.clientWidth-pl-pr,H=wrapEl.clientHeight-pt-pb;
+  fitEl.style.width=Math.min(556,W)+'px';
+  const w=fitEl.offsetWidth,h=fitEl.offsetHeight,s=Math.min(1,W/w,H/h);
+  fitEl.style.transform=`translate(${pl+(W-w*s)/2}px,${pt+(H-h*s)/2}px) scale(${s})`;
+}
+let fitT=0;const refit=()=>{if(document.activeElement===nmi)return;cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fitCab)};
+fitCab();
+addEventListener('resize',refit);addEventListener('orientationchange',()=>setTimeout(refit,250));addEventListener('load',refit);
+if(document.fonts)document.fonts.ready.then(refit);
+/* กันเลื่อน/ซูม: ยอมให้เลื่อนเฉพาะในหน้าจบเกม (ถ้าเนื้อหายาวเกิน) */
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||!(e.target.closest&&e.target.closest('#ovEnd')))e.preventDefault()},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('contextmenu',e=>{if(!(e.target.closest&&e.target.closest('input')))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(!(e.target.closest&&e.target.closest('input')))e.preventDefault()});
+/* คีย์บอร์ดเด้ง: ให้ช่องพิมพ์ชื่ออยู่ในส่วนที่มองเห็น / ปิดคีย์บอร์ดแล้วจัดจอกลับที่เดิม */
+const vv=window.visualViewport;
+const showInput=()=>{if(document.activeElement!==nmi)return;const r=nmi.getBoundingClientRect(),top=vv?vv.offsetTop:0,bot=vv?vv.offsetTop+vv.height:innerHeight;if(r.top<top||r.bottom>bot)nmi.scrollIntoView({block:'center'})};
+nmi.addEventListener('focus',()=>setTimeout(showInput,350));
+if(vv)vv.addEventListener('resize',showInput);
+nmi.addEventListener('blur',()=>setTimeout(()=>{scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=wrapEl.scrollTop=0;fitCab()},100));
 }
 </script>
 </body>
