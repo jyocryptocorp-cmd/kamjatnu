@@ -1,0 +1,9 @@
+name = "kamjatnu-scores"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kamjatnu-scores"
+database_id = "b77f3c74-6183-48f9-8224-f6002164b1dc"
