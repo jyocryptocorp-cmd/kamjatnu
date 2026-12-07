@@ -104,6 +104,7 @@ button{font:inherit;cursor:pointer}
 .legend b{display:block;font-family:"Chakra Petch";color:var(--yel);font-size:16px}
 .big{background:linear-gradient(#ff4b5c,#c8102e);color:#fff;border:0;border-radius:999px;padding:12px 34px;font-size:20px;font-weight:700;box-shadow:0 5px 0 #6e0712;min-height:48px}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #6e0712}
+.big:disabled{opacity:.4;filter:grayscale(.7);cursor:default;transform:none;box-shadow:0 5px 0 #6e0712}
 .big:focus-visible,.ov input:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
 .final{font-family:"Chakra Petch";font-size:clamp(28px,8vw,42px);color:#fff;line-height:1}
 .nm{display:flex;gap:6px;width:100%;max-width:330px}
@@ -279,6 +280,8 @@ function finish(){
   const ok=score>0&&(top.length<5||score>top[top.length-1].s);
   if(ok)S.win();
   $('newrec').hidden=!ok;drawTop();
+  /* กันนิ้วที่ยังทุบอยู่ตอนหมดเวลาไปโดนปุ่มเล่นอีกครั้ง: ล็อกปุ่มไว้ 3 วินาที */
+  const ag=$('again');ag.disabled=true;setTimeout(()=>{ag.disabled=false},3000);
   $('ovEnd').hidden=false;
   if(ok)setTimeout(()=>{try{$('nmi').focus()}catch(e){}},300);
 }
