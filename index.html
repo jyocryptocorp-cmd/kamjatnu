@@ -262,6 +262,7 @@ function loop(){
 
 function start(){
   A();prepRuay();S.start();
+  try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'start-game',title:'กดเริ่มเกม',event:true})}catch(e){}
   holes.forEach(h=>{clearTimeout(h.tm);h.busy=0;h.up=0;h.r.className='rat'});
   bossDone=0;score=0;meIdx=-1;lastSec=-1;$('score').textContent='0';$('time').classList.remove('warn');
   $('ovStart').hidden=true;$('ovEnd').hidden=true;
@@ -340,4 +341,6 @@ if(vv)vv.addEventListener('resize',showInput);
 nmi.addEventListener('blur',()=>setTimeout(()=>{scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=wrapEl.scrollTop=0;fitCab()},100));
 }
 </script>
+<!-- นับสถิติผู้เล่น (GoatCounter ไม่ใช้คุกกี้) ดูได้ที่ https://kamjatnu.goatcounter.com -->
+<script data-goatcounter="https://kamjatnu.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

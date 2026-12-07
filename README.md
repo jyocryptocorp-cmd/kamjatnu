@@ -47,6 +47,13 @@
 - จบเกม: Game over 8-bit ไล่โน้ตลง
 - ติด Top 5: ต่อด้วยแตรชัยชนะ "ตะ ตะ ตะ แด๊น ตะ แด๊นนน"
 
+## สถิติผู้เล่น (GoatCounter)
+- ดูได้ที่ https://kamjatnu.goatcounter.com (บัญชี `kamjatnu`, ไม่ใช้คุกกี้ ไม่เก็บตัวตนผู้เล่น)
+- นับการเปิดหน้าเกม (`/kamjatnu/`) และนับทุกครั้งที่กดเริ่มเกม/เล่นอีกครั้ง (event `start-game` "กดเริ่มเกม")
+- ตั้งค่าเก็บข้อมูล: Individual pageviews, Sessions, Referrer, User-Agent, Size, Country, Region (ทุกประเทศ), Language
+- เปิดจากเครื่องตัวเองหรือเครือข่ายในบ้าน (localhost, 192.168.x.x) จะไม่ถูกนับ
+- ถ้าโหลดตัวนับไม่ได้ (ไม่มีเน็ต/ตัวบล็อกโฆษณา) เกมยังเล่นได้ปกติ
+
 ## นำขึ้นเว็บ (GitHub Pages)
 - repository สาธารณะชื่อ `kamjatnu`, branch `main`, โฟลเดอร์ root
 - ลิงก์จะเป็น `https://<ชื่อผู้ใช้ GitHub>.github.io/kamjatnu/`
