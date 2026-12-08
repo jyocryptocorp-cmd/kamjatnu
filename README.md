@@ -13,6 +13,8 @@
 | `ruay.mp3` | เสียงพูด "รวย!" ตอนทุบโดนบอส (0.6 วินาที ทำด้วย ElevenLabs) |
 | `mai.mp3`, `wai.mp3`, `laew.mp3` | เสียงพูด "ไม่" "ไหว" "แล้ว" ของฉากบอส 4 ตัว (0.6 วินาที) |
 | `rat-green.png`, `rat-red.png`, `rat-boss.png` | รูปหนูที่เจ้าของสร้างเอง (PNG พื้นหลังโปร่งใส 500×600) |
+| `og-image.jpg` | รูปพรีวิวลิงก์ 1200×630 (การ์ดที่ขึ้นเวลาแชร์ลิงก์ใน Facebook / LINE) ตั้งค่าในป้าย `og:` ใน `<head>` ของ `index.html` ถ้าเปลี่ยนรูปแล้ว ให้กด "Scrape Again" ที่ https://developers.facebook.com/tools/debug/ |
+| `kamjatnu-*.png` | ภาพหน้าจอเกมไว้โพสต์แชร์ (ก่อนเริ่ม / กำลังเล่น / จบเกม / รวม 3 ภาพ) |
 | `leaderboard/` | ระบบตารางอันดับรวม Top 10 บน Cloudflare (ดูหัวข้อด้านล่าง) |
 | `.nojekyll` | บอก GitHub Pages ให้เสิร์ฟไฟล์ตรงๆ |
 
