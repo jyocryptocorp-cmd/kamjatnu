@@ -440,6 +440,14 @@ const showInput=()=>{if(document.activeElement!==nmi)return;const r=nmi.getBound
 nmi.addEventListener('focus',()=>setTimeout(showInput,350));
 if(vv)vv.addEventListener('resize',showInput);
 nmi.addEventListener('blur',()=>setTimeout(()=>{scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=wrapEl.scrollTop=0;fitCab()},100));
+/* ปุ่มลับของเจ้าของเกม: แตะค้างที่ชื่อเกมบนตู้ 10 วินาที = สลับปิด/เปิดการนับสถิติ GoatCounter ของเครื่องนี้ (ใช้ค่า skipgc แบบเดียวกับลิงก์ #toggle-goatcounter) */
+{const t1=document.querySelector('.marq h1');let gcT=0;const stop=()=>clearTimeout(gcT);
+t1.addEventListener('pointerdown',()=>{stop();if(run)return;gcT=setTimeout(()=>{try{
+  const off=localStorage.getItem('skipgc')==='t';
+  if(off)localStorage.removeItem('skipgc');else localStorage.setItem('skipgc','t');
+  alert(off?'กลับมานับสถิติเครื่องนี้แล้ว':'ปิดนับเครื่องนี้แล้ว');
+}catch(e){alert('เครื่องนี้ตั้งค่าไม่ได้')}},10000)});
+['pointerup','pointercancel','pointerleave'].forEach(e=>t1.addEventListener(e,stop));}
 }
 </script>
 <!-- นับสถิติผู้เล่น (GoatCounter ไม่ใช้คุกกี้) ดูได้ที่ https://kamjatnu.goatcounter.com -->
