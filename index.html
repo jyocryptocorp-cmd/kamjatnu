@@ -162,6 +162,27 @@ button{font:inherit;cursor:pointer}
 .top li:nth-child(odd){background:#ffffff10}.top li.me{background:#ffd23f33;color:var(--yel)}
 .top span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top span:last-child{font-family:"Chakra Petch";white-space:nowrap}
+/* ตาราง Top 10 แบบช่องตรงกัน: อันดับ | ชื่อ | คะแนน */
+.top li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;column-gap:10px;align-items:center}
+.top li.nt{display:block}
+.top li.hd{position:sticky;top:0;z-index:1;background:#301708;color:#ffd23fbb;font-size:.85em;border-bottom:1px solid #ffffff30;border-radius:0}
+.top li.hd span:first-child{text-align:right}.top li.hd span:last-child{text-align:right;font-family:inherit}
+.top li:not(.hd):nth-child(odd){background:none}.top li:not(.hd):nth-child(even){background:#ffffff10}.top li.me{background:#ffd23f33}
+.top .rk{text-align:right;font-family:"Chakra Petch";font-variant-numeric:tabular-nums;opacity:.8}
+.top li span{text-align:left}.top .rk,.top .sc,.top li.hd span:first-child,.top li.hd span:last-child{text-align:right}
+.top .rk i,.top .sc i{display:inline-block;width:.66em;text-align:center;font-style:normal}
+.top .nmc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .sc{text-align:right;font-family:"Chakra Petch";font-variant-numeric:tabular-nums;white-space:nowrap}
+/* ตอนกำลังกรอกชื่อ (ช่องกรอกชื่อแสดงอยู่): ย่อหัวข้อ/คะแนน/ระยะห่าง ให้เห็นตาราง Top 10 ครบโดยไม่ต้องเลื่อน หลังบันทึกแล้วกลับเป็นขนาดปกติ */
+#ovEnd:has(#newrec:not([hidden])){padding:6px 10px;gap:3px}
+#ovEnd:has(#newrec:not([hidden])) h2{font-size:clamp(15px,4.6vw,23px);position:relative;top:-5px}
+#ovEnd:has(#newrec:not([hidden])) .final{font-size:clamp(17px,5.2vw,26px)}
+#ovEnd:has(#newrec:not([hidden])) .nmt{font-size:12px;line-height:1.2;margin-bottom:4px}
+#ovEnd:has(#newrec:not([hidden])) .nm input,#ovEnd:has(#newrec:not([hidden])) .nm button{min-height:32px;padding-top:4px;padding-bottom:4px}
+#ovEnd:has(#newrec:not([hidden])) .top{font-size:12.5px;line-height:1.2}
+#ovEnd:has(#newrec:not([hidden])) .top li{padding:0 10px}
+#ovEnd:has(#newrec:not([hidden])) .top li.hd{font-size:11px}
+#ovEnd:has(#newrec:not([hidden])) #again{padding:5px 28px;font-size:16px;min-height:34px}
 .note{font-size:13px;color:#ffffffaa}
 /* ค้อนเคลื่อนไหวหน้าเริ่มเกม: อยู่กลางระหว่างหลุมแถวบนกับแถวกลาง */
 .demoham{position:absolute;left:50%;top:43%;width:clamp(52px,16vw,84px);aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 2px #0005)}
@@ -260,8 +281,9 @@ const drawRec=()=>{$('rec').textContent=top[0]?fmt(top[0].s):'-';$('recn').textC
   if(!run&&!$('ovEnd').hidden){$('cab').classList.add('ended');setMsg(top[0]?`Top 1 = ${top[0].n} ${fmt(top[0].s)}`:'','top1')}
   try{refit()}catch(e){}};
 const drawTop=(note)=>{const el=$('top');
-  if(note){el.innerHTML=`<li><span>${esc(note)}</span><span></span></li>`;return}
-  el.innerHTML=top.length?top.map((x,i)=>`<li class="${x.id===meId?'me':''}"><span>${i+1}. ${esc(x.n)}</span><span>${fmt(x.s)}</span></li>`).join(''):'<li><span>ยังไม่มีสถิติ</span><span></span></li>';
+  if(note){el.innerHTML=`<li class="nt"><span>${esc(note)}</span></li>`;return}
+  const tn=v=>String(v).replace(/\d/g,'<i>$&</i>');/* ตัวเลขแต่ละตัวกว้างเท่ากัน หลักจะได้ตรงกันทุกแถว */
+  el.innerHTML=top.length?'<li class="hd"><span>#</span><span>ชื่อ</span><span>คะแนน</span></li>'+top.map((x,i)=>`<li class="${x.id===meId?'me':''}"><span class="rk">${tn(i+1)}</span><span class="nmc">${esc(x.n)}</span><span class="sc">${tn(fmt(x.s))}</span></li>`).join(''):'<li class="nt"><span>ยังไม่มีสถิติ</span></li>';
   const me=el.querySelector('.me');if(me)me.scrollIntoView({block:'nearest'})};
 loadTop().catch(()=>{});
 
