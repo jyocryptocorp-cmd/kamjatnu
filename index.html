@@ -357,6 +357,7 @@ function start(){
 
 function finish(){
   run=0;clearTimeout(spawnT);
+  try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'finish-game',title:'เล่นจบเกม',event:true})}catch(e){}
   holes.forEach(h=>{clearTimeout(h.tm);h.up=0;h.r.classList.remove('up');h.busy=0});
   $('time').textContent='0:00';$('time').classList.remove('warn');
   setMsg('');S.end();
